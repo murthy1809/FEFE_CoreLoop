@@ -55,6 +55,11 @@ public class RuleAnimancerDriver : MonoBehaviour
     {
         if (_animancer == null || animationSet == null || ruleSet == null || tps == null || input == null)
             return;
+        if (Input.GetKeyDown(KeyCode.P))
+        {
+            if (animationSet.TryGet("Attack/Light1", out var t))
+                _animancer.Play(t, 0.05f);
+        }
 
         // Build context
         var ctx = new AnimationContext
@@ -221,30 +226,49 @@ public class RuleAnimancerDriver : MonoBehaviour
             if (layer == AnimLayer.Action)
             {
                 input.isSheating = false;
+                return;
             }
 
             if (layer == AnimLayer.Attack)
-                _combo.OnAttackEnded();
+            {
+                var profile = FindCombo(_combo.activeComboName);
+
+                if (_combo.queuedNext && profile != null)
+                {
+                    int next = _combo.stepIndex + 1;
+                    if (next < profile.steps.Count)
+                    {
+                        _combo.stepIndex = next;
+                        PlayComboStep(profile, next);
+                        return;
+                    }
+                }
+
+                _combo.Reset();
+            }
         };
     }
 
 
+
     private bool IsLayerLocked(AnimLayer layer)
     {
-        if (!_isLocked.TryGetValue(layer, out var locked)) return false;
-        if (!locked) return false;
+        if (!_isLocked.TryGetValue(layer, out var locked) || !locked)
+            return false;
 
-        // Fallback if OnEnd doesn't fire for any reason.
         if (_lockedState.TryGetValue(layer, out var state) && state != null)
         {
-            if (state.IsPlaying) return true;
-            if (state.NormalizedTime < 1f) return true;
+            // If it's still playing, keep locked.
+            if (state.IsPlaying)
+                return true;
         }
 
+        // Not playing anymore -> unlock.
         _isLocked[layer] = false;
         _lockedState[layer] = null;
         return false;
     }
+
 
     // =========================
     // Combo system (data-driven)
@@ -335,17 +359,19 @@ public class RuleAnimancerDriver : MonoBehaviour
     private bool PlayComboStep(ComboProfile profile, int index)
     {
         if (index < 0 || index >= profile.steps.Count) { _combo.Reset(); return false; }
-
+        _combo.stepIndex = index; // ✅ IMPORTANT
         var step = profile.steps[index];
         if (!animationSet.TryGet(step.animationKey, out var transition) || transition == null || transition.Clip == null)
         {
             _combo.Reset();
             return false;
         }
-        Debug.Log($"PlayStep key={step.animationKey} hasKey={animationSet.TryGet(step.animationKey, out var t)} clip={(t != null && t.Clip != null ? t.Clip.name : "NULL")}");
+       // Debug.Log($"PlayStep key={step.animationKey} hasKey={animationSet.TryGet(step.animationKey, out var t)} clip={(t != null && t.Clip != null ? t.Clip.name : "NULL")}");
 
         var state = _animancer.Play(transition, attackFade);
         state.Time = 0;
+        //Debug.Log($"Played {step.animationKey} looping={state.IsLooping}");
+
 
         _combo.currentState = state;
         _combo.queueWindow = step.bufferWindow;
