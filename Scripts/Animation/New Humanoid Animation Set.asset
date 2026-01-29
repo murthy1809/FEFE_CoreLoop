@@ -47,9 +47,142 @@ MonoBehaviour:
     transition:
       _FadeDuration: 0
       _Events:
-        _NormalizedTimes: []
+        _NormalizedTimes:
+        - 0.2
         _Callbacks: []
         _Names: []
       _Clip: {fileID: 7400082, guid: 6844dcb6a866ab34fa96c67e39eab693, type: 3}
+      _Speed: 1
+      _NormalizedStartTime: NaN
+  - key: Air/Fall
+    transition:
+      _FadeDuration: 0
+      _Events:
+        _NormalizedTimes:
+        - 0.2
+        _Callbacks: []
+        _Names: []
+      _Clip: {fileID: 7400082, guid: 6844dcb6a866ab34fa96c67e39eab693, type: 3}
+      _Speed: 1
+      _NormalizedStartTime: NaN
+  - key: Air/Land
+    transition:
+      _FadeDuration: 0
+      _Events:
+        _NormalizedTimes:
+        - 0.2
+        _Callbacks: []
+        _Names: []
+      _Clip: {fileID: 7400084, guid: 6844dcb6a866ab34fa96c67e39eab693, type: 3}
+      _Speed: 1
+      _NormalizedStartTime: NaN
+  - key: Sword/Idle
+    transition:
+      _FadeDuration: 0
+      _Events:
+        _NormalizedTimes: []
+        _Callbacks: []
+        _Names: []
+      _Clip: {fileID: 7400002, guid: 971c05bc2782d6a4ab995452aa8af824, type: 3}
+      _Speed: NaN
+      _NormalizedStartTime: NaN
+  - key: Sword/Equip
+    transition:
+      _FadeDuration: 0
+      _Events:
+        _NormalizedTimes: []
+        _Callbacks: []
+        _Names: []
+      _Clip: {fileID: 7400054, guid: 63caa43b07a53a44e998f2ca18685177, type: 3}
+      _Speed: NaN
+      _NormalizedStartTime: NaN
+  - key: Sword/Unequip
+    transition:
+      _FadeDuration: 0
+      _Events:
+        _NormalizedTimes: []
+        _Callbacks: []
+        _Names: []
+      _Clip: {fileID: 7400056, guid: 63caa43b07a53a44e998f2ca18685177, type: 3}
+      _Speed: NaN
+      _NormalizedStartTime: NaN
+  - key: Sword/Walk/Fwd
+    transition:
+      _FadeDuration: 0
+      _Events:
+        _NormalizedTimes: []
+        _Callbacks: []
+        _Names: []
+      _Clip: {fileID: 7400018, guid: 971c05bc2782d6a4ab995452aa8af824, type: 3}
+      _Speed: NaN
+      _NormalizedStartTime: NaN
+  - key: Sword/Strafe/Right
+    transition:
+      _FadeDuration: 0
+      _Events:
+        _NormalizedTimes: []
+        _Callbacks: []
+        _Names: []
+      _Clip: {fileID: 7400022, guid: 971c05bc2782d6a4ab995452aa8af824, type: 3}
+      _Speed: NaN
+      _NormalizedStartTime: NaN
+  - key: Sword/Strafe/Back
+    transition:
+      _FadeDuration: 0
+      _Events:
+        _NormalizedTimes: []
+        _Callbacks: []
+        _Names: []
+      _Clip: {fileID: 7400038, guid: 971c05bc2782d6a4ab995452aa8af824, type: 3}
+      _Speed: NaN
+      _NormalizedStartTime: NaN
+  - key: Sword/Strafe/Left
+    transition:
+      _FadeDuration: 0
+      _Events:
+        _NormalizedTimes: []
+        _Callbacks: []
+        _Names: []
+      _Clip: {fileID: 7400026, guid: 971c05bc2782d6a4ab995452aa8af824, type: 3}
+      _Speed: NaN
+      _NormalizedStartTime: NaN
+  - key: Sword/Run
+    transition:
+      _FadeDuration: 0
+      _Events:
+        _NormalizedTimes: []
+        _Callbacks: []
+        _Names: []
+      _Clip: {fileID: 7400056, guid: 971c05bc2782d6a4ab995452aa8af824, type: 3}
+      _Speed: NaN
+      _NormalizedStartTime: NaN
+  - key: Attack/Light1
+    transition:
+      _FadeDuration: 0
+      _Events:
+        _NormalizedTimes: []
+        _Callbacks: []
+        _Names: []
+      _Clip: {fileID: 7400038, guid: a9e228972999b0d46a21e30edf97d812, type: 3}
+      _Speed: NaN
+      _NormalizedStartTime: NaN
+  - key: Attack/Light2
+    transition:
+      _FadeDuration: 0
+      _Events:
+        _NormalizedTimes: []
+        _Callbacks: []
+        _Names: []
+      _Clip: {fileID: 7400038, guid: a9e228972999b0d46a21e30edf97d812, type: 3}
+      _Speed: NaN
+      _NormalizedStartTime: NaN
+  - key: Attack/Light3
+    transition:
+      _FadeDuration: 0
+      _Events:
+        _NormalizedTimes: []
+        _Callbacks: []
+        _Names: []
+      _Clip: {fileID: 7400038, guid: a9e228972999b0d46a21e30edf97d812, type: 3}
       _Speed: NaN
       _NormalizedStartTime: NaN

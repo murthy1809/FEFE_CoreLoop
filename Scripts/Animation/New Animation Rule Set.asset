@@ -66,11 +66,55 @@ MonoBehaviour:
       actionIdEquals: 0
   - name: Jump
     layer: 0
-    priority: 3
-    lockUntilEnd: 0
+    priority: 15
+    lockUntilEnd: 1
     allowInterruptSameLayer: 0
     animationKey: Air/Jump
     all:
+    - useBool: 0
+      boolParam: 5
+      boolValue: 1
+      useInput: 1
+      input: 1
+      triggerMode: 1
+      useDirection: 0
+      direction: 0
+      useActionId: 0
+      actionIdEquals: 0
+  - name: Fall
+    layer: 0
+    priority: 10
+    lockUntilEnd: 0
+    allowInterruptSameLayer: 0
+    animationKey: Air/Fall
+    all:
+    - useBool: 1
+      boolParam: 6
+      boolValue: 1
+      useInput: 0
+      input: 1
+      triggerMode: 1
+      useDirection: 0
+      direction: 0
+      useActionId: 0
+      actionIdEquals: 0
+  - name: Land
+    layer: 0
+    priority: 16
+    lockUntilEnd: 0
+    allowInterruptSameLayer: 0
+    animationKey: Air/Land
+    all:
+    - useBool: 1
+      boolParam: 6
+      boolValue: 0
+      useInput: 1
+      input: 1
+      triggerMode: 1
+      useDirection: 0
+      direction: 0
+      useActionId: 0
+      actionIdEquals: 0
     - useBool: 1
       boolParam: 5
       boolValue: 1
@@ -81,4 +125,295 @@ MonoBehaviour:
       direction: 0
       useActionId: 0
       actionIdEquals: 0
-  combos: []
+  - name: Sword/Idle
+    layer: 0
+    priority: 50
+    lockUntilEnd: 0
+    allowInterruptSameLayer: 0
+    animationKey: Sword/Idle
+    all:
+    - useBool: 1
+      boolParam: 1
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 0
+      direction: 0
+      useActionId: 0
+      actionIdEquals: 0
+  - name: Sword/Equip
+    layer: 1
+    priority: 121
+    lockUntilEnd: 1
+    allowInterruptSameLayer: 0
+    animationKey: Sword/Equip
+    all:
+    - useBool: 1
+      boolParam: 7
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 0
+      direction: 0
+      useActionId: 0
+      actionIdEquals: 0
+    - useBool: 1
+      boolParam: 1
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 0
+      direction: 0
+      useActionId: 0
+      actionIdEquals: 0
+  - name: Sword/Unequip
+    layer: 1
+    priority: 121
+    lockUntilEnd: 1
+    allowInterruptSameLayer: 0
+    animationKey: Sword/Unequip
+    all:
+    - useBool: 1
+      boolParam: 7
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 0
+      direction: 0
+      useActionId: 0
+      actionIdEquals: 0
+    - useBool: 1
+      boolParam: 1
+      boolValue: 0
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 0
+      direction: 0
+      useActionId: 0
+      actionIdEquals: 0
+  - name: Sword/Walk
+    layer: 0
+    priority: 51
+    lockUntilEnd: 0
+    allowInterruptSameLayer: 0
+    animationKey: Sword/Walk/Fwd
+    all:
+    - useBool: 1
+      boolParam: 1
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 1
+      direction: 0
+      useActionId: 0
+      actionIdEquals: 0
+    - useBool: 1
+      boolParam: 0
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 1
+      direction: 0
+      useActionId: 0
+      actionIdEquals: 0
+  - name: Sword/Walk/Lock
+    layer: 0
+    priority: 55
+    lockUntilEnd: 0
+    allowInterruptSameLayer: 0
+    animationKey: Sword/Walk/Fwd
+    all:
+    - useBool: 1
+      boolParam: 1
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 1
+      direction: 1
+      useActionId: 0
+      actionIdEquals: 0
+    - useBool: 1
+      boolParam: 0
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 1
+      direction: 1
+      useActionId: 0
+      actionIdEquals: 0
+    - useBool: 1
+      boolParam: 3
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 1
+      direction: 1
+      useActionId: 0
+      actionIdEquals: 0
+  - name: Sword/Strafe/Right
+    layer: 0
+    priority: 55
+    lockUntilEnd: 0
+    allowInterruptSameLayer: 0
+    animationKey: Sword/Strafe/Right
+    all:
+    - useBool: 1
+      boolParam: 1
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 1
+      direction: 4
+      useActionId: 0
+      actionIdEquals: 0
+    - useBool: 1
+      boolParam: 0
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 1
+      direction: 4
+      useActionId: 0
+      actionIdEquals: 0
+    - useBool: 1
+      boolParam: 3
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 1
+      direction: 4
+      useActionId: 0
+      actionIdEquals: 0
+  - name: Sword/Strafe/Left
+    layer: 0
+    priority: 55
+    lockUntilEnd: 0
+    allowInterruptSameLayer: 0
+    animationKey: Sword/Strafe/Left
+    all:
+    - useBool: 1
+      boolParam: 1
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 1
+      direction: 2
+      useActionId: 0
+      actionIdEquals: 0
+    - useBool: 1
+      boolParam: 0
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 1
+      direction: 2
+      useActionId: 0
+      actionIdEquals: 0
+    - useBool: 1
+      boolParam: 3
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 1
+      direction: 2
+      useActionId: 0
+      actionIdEquals: 0
+  - name: Sword/Strafe/Back
+    layer: 0
+    priority: 55
+    lockUntilEnd: 0
+    allowInterruptSameLayer: 0
+    animationKey: Sword/Strafe/Back
+    all:
+    - useBool: 1
+      boolParam: 1
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 1
+      direction: 3
+      useActionId: 0
+      actionIdEquals: 0
+    - useBool: 1
+      boolParam: 0
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 1
+      direction: 3
+      useActionId: 0
+      actionIdEquals: 0
+    - useBool: 1
+      boolParam: 3
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 1
+      direction: 3
+      useActionId: 0
+      actionIdEquals: 0
+  - name: Sword/Run
+    layer: 0
+    priority: 52
+    lockUntilEnd: 0
+    allowInterruptSameLayer: 0
+    animationKey: Sword/Run
+    all:
+    - useBool: 1
+      boolParam: 1
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 1
+      direction: 0
+      useActionId: 0
+      actionIdEquals: 0
+    - useBool: 1
+      boolParam: 0
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 1
+      direction: 0
+      useActionId: 0
+      actionIdEquals: 0
+    - useBool: 1
+      boolParam: 2
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 1
+      direction: 0
+      useActionId: 0
+      actionIdEquals: 0
+  combos:
+  - name: 'SwordLight '
+    steps:
+    - animationKey: Attack/Light1
+      bufferWindow: 0.25
+    - animationKey: Attack/Light2
+      bufferWindow: 0.25
+    - animationKey: Attack/Light3
+      bufferWindow: 0.25

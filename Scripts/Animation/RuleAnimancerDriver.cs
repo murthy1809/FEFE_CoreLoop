@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using Animancer;
 
@@ -21,7 +21,7 @@ public class RuleAnimancerDriver : MonoBehaviour
 
     private AnimancerComponent _animancer;
 
-    // Layer locks (don�t let locomotion override action/attack).
+    // Layer locks (don’t let locomotion override action/attack).
     private readonly Dictionary<AnimLayer, AnimancerState> _lockedState = new Dictionary < AnimLayer, AnimancerState>();
     private readonly Dictionary<AnimLayer, bool> _isLocked = new Dictionary<AnimLayer, bool>();
 
@@ -218,11 +218,16 @@ public class RuleAnimancerDriver : MonoBehaviour
             _isLocked[layer] = false;
             _lockedState[layer] = null;
 
-            // When an attack ends, allow buffered combo to continue immediately.
+            if (layer == AnimLayer.Action)
+            {
+                input.isSheating = false;
+            }
+
             if (layer == AnimLayer.Attack)
                 _combo.OnAttackEnded();
         };
     }
+
 
     private bool IsLayerLocked(AnimLayer layer)
     {
@@ -278,6 +283,8 @@ public class RuleAnimancerDriver : MonoBehaviour
     /// </summary>
     private bool TryPlayComboAttack(AnimationContext ctx)
     {
+        Debug.Log($"TryCombo combat={ctx.CombatMode} primaryDown={ctx.snapshot.primaryDown}");
+
         // Start combo on PrimaryDown while CombatMode (you can make this a rule too).
         if (!ctx.CombatMode) return false;
 
@@ -304,6 +311,8 @@ public class RuleAnimancerDriver : MonoBehaviour
     private bool StartCombo(AnimationContext ctx, string comboName)
     {
         var profile = FindCombo(comboName);
+        Debug.Log($"StartCombo name={comboName} found={(profile != null)} steps={(profile != null ? profile.steps.Count : 0)}");
+
         if (profile == null || profile.steps.Count == 0) return false;
 
         _combo.activeComboName = comboName;
@@ -333,6 +342,7 @@ public class RuleAnimancerDriver : MonoBehaviour
             _combo.Reset();
             return false;
         }
+        Debug.Log($"PlayStep key={step.animationKey} hasKey={animationSet.TryGet(step.animationKey, out var t)} clip={(t != null && t.Clip != null ? t.Clip.name : "NULL")}");
 
         var state = _animancer.Play(transition, attackFade);
         state.Time = 0;
