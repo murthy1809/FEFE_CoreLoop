@@ -43,3 +43,13 @@ MonoBehaviour:
       _Clip: {fileID: 7400036, guid: 6844dcb6a866ab34fa96c67e39eab693, type: 3}
       _Speed: NaN
       _NormalizedStartTime: NaN
+  - key: Air/Jump
+    transition:
+      _FadeDuration: 0
+      _Events:
+        _NormalizedTimes: []
+        _Callbacks: []
+        _Names: []
+      _Clip: {fileID: 7400082, guid: 6844dcb6a866ab34fa96c67e39eab693, type: 3}
+      _Speed: NaN
+      _NormalizedStartTime: NaN

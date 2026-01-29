@@ -64,4 +64,21 @@ MonoBehaviour:
       direction: 0
       useActionId: 0
       actionIdEquals: 0
+  - name: Jump
+    layer: 0
+    priority: 3
+    lockUntilEnd: 0
+    allowInterruptSameLayer: 0
+    animationKey: Air/Jump
+    all:
+    - useBool: 1
+      boolParam: 5
+      boolValue: 1
+      useInput: 0
+      input: 1
+      triggerMode: 1
+      useDirection: 0
+      direction: 0
+      useActionId: 0
+      actionIdEquals: 0
   combos: []
