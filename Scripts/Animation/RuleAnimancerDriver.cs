@@ -73,7 +73,22 @@ public class RuleAnimancerDriver : MonoBehaviour
         _actionStartEdge = false;
 
         // 1) Maintain locks (if locked animation still playing, skip lower layers).
-        if (IsLayerLocked(AnimLayer.Attack)) { MaintainCombo(ctx); return; }
+        if (IsLayerLocked(AnimLayer.Attack))
+        {
+            // Allow queueing next combo step while current attack is locked/playing
+            if (ctx.CombatMode && ctx.snapshot.primaryDown &&
+                _combo.currentState != null && _combo.currentState.IsPlaying &&
+                IsWithinBufferWindow(_combo.currentState, _combo.queueWindow))
+            {
+                _combo.queuedNext = true;
+                _combo.queueFromTime = Time.time;
+            }
+            Debug.Log($"Queued next combo at t={_combo.currentState.Time:F2}, remaining={(_combo.currentState.Length - _combo.currentState.Time):F2}");
+
+            MaintainCombo(ctx);
+            return;
+        }
+
         if (IsLayerLocked(AnimLayer.Action)) { return; }
 
         // 2) Evaluate rules per layer: Attack > Action > Base (priority)
@@ -307,30 +322,33 @@ public class RuleAnimancerDriver : MonoBehaviour
     /// </summary>
     private bool TryPlayComboAttack(AnimationContext ctx)
     {
-        Debug.Log($"TryCombo combat={ctx.CombatMode} primaryDown={ctx.snapshot.primaryDown}");
-
-        // Start combo on PrimaryDown while CombatMode (you can make this a rule too).
         if (!ctx.CombatMode) return false;
 
-        // Buffer input (tap) during attack.
-        if (ctx.snapshot.primaryDown)
+        // Tap to attack
+        if (!ctx.snapshot.primaryDown)
+            return false;
+
+        // Decide which combo profile to use
+        // LeftShift => "Heavy" combo, otherwise "Light"
+        string comboName = ctx.Modified ? "SwordHeavy" : "SwordLight";
+
+        // If currently in a combo step, only queue if we're within the buffer window
+        if (_combo.currentState != null && _combo.currentState.IsPlaying)
         {
-            if (_combo.currentState != null)
+            if (IsWithinBufferWindow(_combo.currentState, _combo.queueWindow))
             {
-                // Queue next if near end
                 _combo.queuedNext = true;
                 _combo.queueFromTime = Time.time;
-                return true;
             }
-            else
-            {
-                // Start new combo
-                return StartCombo(ctx, "SwordLight"); // combo name in the RuleSet asset
-            }
+
+            // We handled the input either way (don’t start a new combo mid-swing).
+            return true;
         }
 
-        return false;
+        // Not currently attacking => start a new combo
+        return StartCombo(ctx, comboName);
     }
+
 
     private bool StartCombo(AnimationContext ctx, string comboName)
     {
@@ -425,4 +443,16 @@ public class RuleAnimancerDriver : MonoBehaviour
             }
         }
     }
+
+    private bool IsWithinBufferWindow(AnimancerState state, float bufferWindowSeconds)
+    {
+        if (state == null || state.Clip == null) return false;
+
+        float length = state.Length; // seconds (Animancer)
+        if (length <= 0f) return false;
+
+        float timeRemaining = length - state.Time; // seconds remaining
+        return timeRemaining <= bufferWindowSeconds;
+    }
+
 }

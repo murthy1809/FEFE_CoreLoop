@@ -98,33 +98,6 @@ MonoBehaviour:
       direction: 0
       useActionId: 0
       actionIdEquals: 0
-  - name: Land
-    layer: 0
-    priority: 16
-    lockUntilEnd: 0
-    allowInterruptSameLayer: 0
-    animationKey: Air/Land
-    all:
-    - useBool: 1
-      boolParam: 6
-      boolValue: 0
-      useInput: 1
-      input: 1
-      triggerMode: 1
-      useDirection: 0
-      direction: 0
-      useActionId: 0
-      actionIdEquals: 0
-    - useBool: 1
-      boolParam: 5
-      boolValue: 1
-      useInput: 0
-      input: 1
-      triggerMode: 1
-      useDirection: 0
-      direction: 0
-      useActionId: 0
-      actionIdEquals: 0
   - name: Sword/Idle
     layer: 0
     priority: 50
@@ -409,11 +382,9 @@ MonoBehaviour:
       useActionId: 0
       actionIdEquals: 0
   combos:
-  - name: SwordLight
+  - name: LightAttacks
     steps:
-    - animationKey: Attack/Light1
+    - animationKey: 'Attack/Light1 '
       bufferWindow: 0.25
-    - animationKey: Attack/Light2
-      bufferWindow: 0.25
-    - animationKey: Attack/Light3
+    - animationKey: 'Attack/Light1 '
       bufferWindow: 0.25

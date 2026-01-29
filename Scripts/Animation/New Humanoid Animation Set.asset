@@ -126,16 +126,6 @@ MonoBehaviour:
       _Clip: {fileID: 7400022, guid: 971c05bc2782d6a4ab995452aa8af824, type: 3}
       _Speed: NaN
       _NormalizedStartTime: NaN
-  - key: Sword/Strafe/Back
-    transition:
-      _FadeDuration: 0
-      _Events:
-        _NormalizedTimes: []
-        _Callbacks: []
-        _Names: []
-      _Clip: {fileID: 7400038, guid: 971c05bc2782d6a4ab995452aa8af824, type: 3}
-      _Speed: NaN
-      _NormalizedStartTime: NaN
   - key: Sword/Strafe/Left
     transition:
       _FadeDuration: 0
@@ -156,14 +146,24 @@ MonoBehaviour:
       _Clip: {fileID: 7400056, guid: 971c05bc2782d6a4ab995452aa8af824, type: 3}
       _Speed: NaN
       _NormalizedStartTime: NaN
-  - key: Attack/Light1
+  - key: Sword/Strafe/Back
     transition:
       _FadeDuration: 0
       _Events:
         _NormalizedTimes: []
         _Callbacks: []
         _Names: []
-      _Clip: {fileID: 7400038, guid: a9e228972999b0d46a21e30edf97d812, type: 3}
+      _Clip: {fileID: 7400038, guid: 971c05bc2782d6a4ab995452aa8af824, type: 3}
+      _Speed: NaN
+      _NormalizedStartTime: NaN
+  - key: 'Attack/Light1 '
+    transition:
+      _FadeDuration: 0
+      _Events:
+        _NormalizedTimes: []
+        _Callbacks: []
+        _Names: []
+      _Clip: {fileID: 7400082, guid: a9e228972999b0d46a21e30edf97d812, type: 3}
       _Speed: NaN
       _NormalizedStartTime: NaN
   - key: Attack/Light2
@@ -173,16 +173,6 @@ MonoBehaviour:
         _NormalizedTimes: []
         _Callbacks: []
         _Names: []
-      _Clip: {fileID: 7400038, guid: a9e228972999b0d46a21e30edf97d812, type: 3}
-      _Speed: NaN
-      _NormalizedStartTime: NaN
-  - key: Attack/Light3
-    transition:
-      _FadeDuration: 0
-      _Events:
-        _NormalizedTimes: []
-        _Callbacks: []
-        _Names: []
-      _Clip: {fileID: 7400038, guid: a9e228972999b0d46a21e30edf97d812, type: 3}
+      _Clip: {fileID: 7400004, guid: a9e228972999b0d46a21e30edf97d812, type: 3}
       _Speed: NaN
       _NormalizedStartTime: NaN
