@@ -382,9 +382,9 @@ MonoBehaviour:
       useActionId: 0
       actionIdEquals: 0
   combos:
-  - name: LightAttacks
+  - name: SwordLight
     steps:
-    - animationKey: 'Attack/Light1 '
+    - animationKey: Attack/Light1
       bufferWindow: 0.25
-    - animationKey: 'Attack/Light1 '
+    - animationKey: Attack/Light2
       bufferWindow: 0.25

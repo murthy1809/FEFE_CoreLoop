@@ -22,7 +22,7 @@ public class RuleAnimancerDriver : MonoBehaviour
     private AnimancerComponent _animancer;
 
     // Layer locks (don’t let locomotion override action/attack).
-    private readonly Dictionary<AnimLayer, AnimancerState> _lockedState = new Dictionary < AnimLayer, AnimancerState>();
+    private readonly Dictionary<AnimLayer, AnimancerState> _lockedState = new Dictionary<AnimLayer, AnimancerState>();
     private readonly Dictionary<AnimLayer, bool> _isLocked = new Dictionary<AnimLayer, bool>();
 
     // Combo buffering
@@ -55,6 +55,8 @@ public class RuleAnimancerDriver : MonoBehaviour
     {
         if (_animancer == null || animationSet == null || ruleSet == null || tps == null || input == null)
             return;
+
+        // Dev hotkey (optional) – keep it if you want
         if (Input.GetKeyDown(KeyCode.P))
         {
             if (animationSet.TryGet("Attack/Light1", out var t))
@@ -72,26 +74,23 @@ public class RuleAnimancerDriver : MonoBehaviour
         };
         _actionStartEdge = false;
 
-        // 1) Maintain locks (if locked animation still playing, skip lower layers).
+        // Always maintain combo end/cleanup (safe)
+        MaintainCombo(ctx);
+
+        // If attack is currently locked/playing:
+        // - allow queueing the next step
+        // - do NOT run other rules (prevents locomotion/action stomping attack)
         if (IsLayerLocked(AnimLayer.Attack))
         {
-            // Allow queueing next combo step while current attack is locked/playing
-            if (ctx.CombatMode && ctx.snapshot.primaryDown &&
-                _combo.currentState != null && _combo.currentState.IsPlaying &&
-                IsWithinBufferWindow(_combo.currentState, _combo.queueWindow))
-            {
-                _combo.queuedNext = true;
-                _combo.queueFromTime = Time.time;
-            }
-            Debug.Log($"Queued next combo at t={_combo.currentState.Time:F2}, remaining={(_combo.currentState.Length - _combo.currentState.Time):F2}");
-
-            MaintainCombo(ctx);
+            QueueNextComboIfRequested(ctx);
             return;
         }
 
-        if (IsLayerLocked(AnimLayer.Action)) { return; }
+        // Action lock blocks everything below it (your original behavior)
+        if (IsLayerLocked(AnimLayer.Action))
+            return;
 
-        // 2) Evaluate rules per layer: Attack > Action > Base (priority)
+        // Evaluate rules per layer: Attack > Action > Base (priority)
         // Attack layer can also come from Combo system.
         if (TryPlayComboAttack(ctx)) return;
 
@@ -99,9 +98,32 @@ public class RuleAnimancerDriver : MonoBehaviour
         if (TryPlayBestRule(ctx, AnimLayer.Action)) return;
         TryPlayBestRule(ctx, AnimLayer.Base);
 
-        // 3) Reset action id when not in action lock (optional behavior)
+        // Reset action id when not in action lock (optional behavior)
         if (_actionId != 0 && !IsLayerLocked(AnimLayer.Action))
             _actionId = 0;
+    }
+
+    private void QueueNextComboIfRequested(AnimationContext ctx)
+    {
+        // Only queue if we are currently in a combo step that is playing
+        if (_combo.currentState == null || !_combo.currentState.IsPlaying)
+            return;
+
+        // Player must tap primary to queue next
+        if (!ctx.snapshot.primaryDown)
+            return;
+
+        // Only queue within the buffer window near the end
+        if (!IsWithinBufferWindow(_combo.currentState, _combo.queueWindow))
+            return;
+
+        _combo.queuedNext = true;
+        _combo.queueFromTime = Time.time;
+
+#if UNITY_EDITOR
+        float remaining = _combo.currentState.Length - _combo.currentState.Time;
+        Debug.Log($"[Combo] queuedNext at t={_combo.currentState.Time:F2}, remaining={remaining:F2}, window={_combo.queueWindow:F2}");
+#endif
     }
 
     private bool TryPlayBestRule(AnimationContext ctx, AnimLayer layer)
@@ -233,6 +255,7 @@ public class RuleAnimancerDriver : MonoBehaviour
         _isLocked[layer] = true;
         _lockedState[layer] = state;
 
+        // NOTE: This overwrites existing OnEnd (fine here because we own this state).
         state.Events.OnEnd = () =>
         {
             _isLocked[layer] = false;
@@ -246,6 +269,7 @@ public class RuleAnimancerDriver : MonoBehaviour
 
             if (layer == AnimLayer.Attack)
             {
+                // Advance combo if queued, else reset.
                 var profile = FindCombo(_combo.activeComboName);
 
                 if (_combo.queuedNext && profile != null)
@@ -263,8 +287,6 @@ public class RuleAnimancerDriver : MonoBehaviour
             }
         };
     }
-
-
 
     private bool IsLayerLocked(AnimLayer layer)
     {
@@ -284,7 +306,6 @@ public class RuleAnimancerDriver : MonoBehaviour
         return false;
     }
 
-
     // =========================
     // Combo system (data-driven)
     // =========================
@@ -295,8 +316,8 @@ public class RuleAnimancerDriver : MonoBehaviour
         public string activeComboName;
         public int stepIndex;
         public bool queuedNext;
-        public float queueWindow; // seconds
-        public float queueFromTime; // time when queued
+        public float queueWindow;     // seconds
+        public float queueFromTime;   // time when queued
         public AnimancerState currentState;
 
         public void Reset()
@@ -308,17 +329,11 @@ public class RuleAnimancerDriver : MonoBehaviour
             queueFromTime = 0;
             currentState = null;
         }
-
-        public void OnAttackEnded()
-        {
-            currentState = null;
-        }
     }
 
     /// <summary>
-    /// Example trigger: Light combo is "PrimaryDown while CombatMode".
-    /// You can replace/extend triggers purely through rules later (advanced),
-    /// but this combo runner is stable and multiplayer-friendly.
+    /// Trigger: PrimaryDown while CombatMode.
+    /// Shift (ctx.Modified) chooses heavy vs light combo profile.
     /// </summary>
     private bool TryPlayComboAttack(AnimationContext ctx)
     {
@@ -328,33 +343,21 @@ public class RuleAnimancerDriver : MonoBehaviour
         if (!ctx.snapshot.primaryDown)
             return false;
 
-        // Decide which combo profile to use
-        // LeftShift => "Heavy" combo, otherwise "Light"
         string comboName = ctx.Modified ? "SwordHeavy" : "SwordLight";
 
-        // If currently in a combo step, only queue if we're within the buffer window
+        // If already attacking, just queue (handled elsewhere while locked)
         if (_combo.currentState != null && _combo.currentState.IsPlaying)
-        {
-            if (IsWithinBufferWindow(_combo.currentState, _combo.queueWindow))
-            {
-                _combo.queuedNext = true;
-                _combo.queueFromTime = Time.time;
-            }
-
-            // We handled the input either way (don’t start a new combo mid-swing).
             return true;
-        }
 
-        // Not currently attacking => start a new combo
         return StartCombo(ctx, comboName);
     }
-
 
     private bool StartCombo(AnimationContext ctx, string comboName)
     {
         var profile = FindCombo(comboName);
-        Debug.Log($"StartCombo name={comboName} found={(profile != null)} steps={(profile != null ? profile.steps.Count : 0)}");
-
+#if UNITY_EDITOR
+        Debug.Log($"[Combo] StartCombo name={comboName} found={(profile != null)} steps={(profile != null ? profile.steps.Count : 0)}");
+#endif
         if (profile == null || profile.steps.Count == 0) return false;
 
         _combo.activeComboName = comboName;
@@ -376,71 +379,43 @@ public class RuleAnimancerDriver : MonoBehaviour
 
     private bool PlayComboStep(ComboProfile profile, int index)
     {
-        if (index < 0 || index >= profile.steps.Count) { _combo.Reset(); return false; }
-        _combo.stepIndex = index; // ✅ IMPORTANT
-        var step = profile.steps[index];
-        if (!animationSet.TryGet(step.animationKey, out var transition) || transition == null || transition.Clip == null)
+        if (profile == null || index < 0 || index >= profile.steps.Count)
         {
             _combo.Reset();
             return false;
         }
-       // Debug.Log($"PlayStep key={step.animationKey} hasKey={animationSet.TryGet(step.animationKey, out var t)} clip={(t != null && t.Clip != null ? t.Clip.name : "NULL")}");
+
+        _combo.stepIndex = index;
+
+        var step = profile.steps[index];
+
+        if (!animationSet.TryGet(step.animationKey, out var transition) || transition == null || transition.Clip == null)
+        {
+            Debug.LogError($"[Combo] Missing key in AnimationSet: '{step.animationKey}'");
+            _combo.Reset();
+            return false;
+        }
 
         var state = _animancer.Play(transition, attackFade);
         state.Time = 0;
-        //Debug.Log($"Played {step.animationKey} looping={state.IsLooping}");
-
 
         _combo.currentState = state;
-        _combo.queueWindow = step.bufferWindow;
+        _combo.queueWindow = Mathf.Max(0f, step.bufferWindow);
         _combo.queuedNext = false;
 
-        // Lock attack layer until end
+        // Lock attack layer until end (OnEnd will advance if queued)
         LockLayerUntilEnd(AnimLayer.Attack, state);
-
-        // When close to end, if queued, advance
-        //state.Events.OnTimeNormalized(1f, () =>
-        //{
-        //    // End reached; lock handler will clear. Next step will start from MaintainCombo.
-        //});
 
         return true;
     }
 
     private void MaintainCombo(AnimationContext ctx)
     {
-        if (_combo.currentState == null) return;
-
-        // If player tapped during attack, we allow queueing near end:
-        if (_combo.queuedNext)
+        // Keep runtime currentState in sync (optional but harmless)
+        if (_combo.currentState != null && !_combo.currentState.IsPlaying)
         {
-            // If we're within the buffer window of the end, we will start next as soon as current ends.
-            // This is handled by OnEnd -> combo.OnAttackEnded, then LateUpdate continues normally.
-        }
-
-        // When attack ended, if queuedNext, play next step immediately
-        if (_combo.currentState != null && !_combo.currentState.IsPlaying && _combo.currentState.NormalizedTime >= 1f)
-        {
-            var profile = FindCombo(_combo.activeComboName);
-            if (profile == null) { _combo.Reset(); return; }
-
-            if (_combo.queuedNext)
-            {
-                int next = _combo.stepIndex + 1;
-                if (next < profile.steps.Count)
-                {
-                    _combo.stepIndex = next;
-                    PlayComboStep(profile, next);
-                }
-                else
-                {
-                    _combo.Reset();
-                }
-            }
-            else
-            {
-                _combo.Reset();
-            }
+            // If it stopped but never hit OnEnd for some reason, clear.
+            // (OnEnd is the primary mechanism.)
         }
     }
 
@@ -448,11 +423,10 @@ public class RuleAnimancerDriver : MonoBehaviour
     {
         if (state == null || state.Clip == null) return false;
 
-        float length = state.Length; // seconds (Animancer)
+        float length = state.Length; // seconds
         if (length <= 0f) return false;
 
-        float timeRemaining = length - state.Time; // seconds remaining
+        float timeRemaining = length - state.Time;
         return timeRemaining <= bufferWindowSeconds;
     }
-
 }

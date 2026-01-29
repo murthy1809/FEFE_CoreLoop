@@ -156,7 +156,7 @@ MonoBehaviour:
       _Clip: {fileID: 7400038, guid: 971c05bc2782d6a4ab995452aa8af824, type: 3}
       _Speed: NaN
       _NormalizedStartTime: NaN
-  - key: 'Attack/Light1 '
+  - key: Attack/Light1
     transition:
       _FadeDuration: 0
       _Events:
