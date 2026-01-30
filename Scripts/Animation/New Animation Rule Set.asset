@@ -381,10 +381,41 @@ MonoBehaviour:
       direction: 0
       useActionId: 0
       actionIdEquals: 0
-  combos:
-  - name: SwordLight
-    steps:
-    - animationKey: Attack/Light1
-      bufferWindow: 0.25
-    - animationKey: Attack/Light2
-      bufferWindow: 0.25
+  - name: Sword/Run
+    layer: 0
+    priority: 52
+    lockUntilEnd: 0
+    allowInterruptSameLayer: 0
+    animationKey: Sword/Run
+    all:
+    - useBool: 1
+      boolParam: 1
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 1
+      direction: 0
+      useActionId: 0
+      actionIdEquals: 0
+    - useBool: 1
+      boolParam: 0
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 1
+      direction: 0
+      useActionId: 0
+      actionIdEquals: 0
+    - useBool: 1
+      boolParam: 2
+      boolValue: 1
+      useInput: 0
+      input: 0
+      triggerMode: 1
+      useDirection: 1
+      direction: 0
+      useActionId: 0
+      actionIdEquals: 0
+  combos: []
