@@ -3483,6 +3483,14 @@ PrefabInstance:
       propertyPath: cam
       value: 
       objectReference: {fileID: 411510818}
+    - target: {fileID: 3745241009434165893, guid: 740efc14aded74548b269e20e9238172, type: 3}
+      propertyPath: combatController
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 4218290551666935567, guid: 740efc14aded74548b269e20e9238172, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

@@ -90,7 +90,8 @@ MonoBehaviour:
     transition:
       _FadeDuration: 0
       _Events:
-        _NormalizedTimes: []
+        _NormalizedTimes:
+        - 0.75
         _Callbacks: []
         _Names: []
       _Clip: {fileID: 7400054, guid: 63caa43b07a53a44e998f2ca18685177, type: 3}
@@ -100,7 +101,8 @@ MonoBehaviour:
     transition:
       _FadeDuration: 0
       _Events:
-        _NormalizedTimes: []
+        _NormalizedTimes:
+        - 0.75
         _Callbacks: []
         _Names: []
       _Clip: {fileID: 7400056, guid: 63caa43b07a53a44e998f2ca18685177, type: 3}
@@ -163,7 +165,7 @@ MonoBehaviour:
         _NormalizedTimes: []
         _Callbacks: []
         _Names: []
-      _Clip: {fileID: 7400082, guid: a9e228972999b0d46a21e30edf97d812, type: 3}
+      _Clip: {fileID: 7400000, guid: a9e228972999b0d46a21e30edf97d812, type: 3}
       _Speed: NaN
       _NormalizedStartTime: NaN
   - key: Attack/Sword/Light2
