@@ -45,12 +45,10 @@ public class DragonAnimatorController : MonoBehaviour
         forwardSpeedHash = Animator.StringToHash(forwardSpeedParam);
     }
 
-    private void Update()
+    private void LateUpdate()
     {
         if (animator == null || flightController == null)
-        {
             return;
-        }
 
         animator.SetBool(isHoveringHash, flightController.IsHoverMode);
         animator.SetBool(isFlyingHash, flightController.IsFlying);
@@ -59,7 +57,11 @@ public class DragonAnimatorController : MonoBehaviour
         animator.SetFloat(airSpeedHash, flightController.AirSpeed);
 
         Vector3 velocity = flightController.Velocity;
+
         animator.SetFloat(verticalSpeedHash, velocity.y);
-        animator.SetFloat(forwardSpeedHash, new Vector2(velocity.x, velocity.z).magnitude);
+
+        float forwardSpeed = Vector3.Dot(velocity, transform.forward);
+        animator.SetFloat(forwardSpeedHash, forwardSpeed);
     }
+
 }

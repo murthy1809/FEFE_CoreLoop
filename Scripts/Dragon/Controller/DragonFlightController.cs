@@ -65,6 +65,10 @@ public class DragonFlightController : MonoBehaviour
     public float Stamina => stamina;
     public float GroundDistance => groundDistance;
     public Vector3 Velocity => currentVelocity;
+    private float GlideMomentum01 =>
+        Mathf.Clamp01(momentum / Mathf.Max(0.01f, maxAirSpeed));
+
+
 
     private bool isHoverMode;
     private bool isFlying;
@@ -137,8 +141,10 @@ public class DragonFlightController : MonoBehaviour
     private void UpdateGrounding()
     {
         Vector3 origin = groundCheck != null ? groundCheck.position : transform.position;
+        Debug.DrawRay(origin, Vector3.down * groundCheckDistance, isGrounded ? Color.green : Color.red);
 
-        if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit, groundCheckDistance, groundMask))
+        if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit,
+               groundCheckDistance, groundMask, QueryTriggerInteraction.Ignore))
         {
             isGrounded = true;
             groundDistance = hit.distance;
@@ -148,6 +154,7 @@ public class DragonFlightController : MonoBehaviour
             isGrounded = false;
             groundDistance = groundCheckDistance;
         }
+
     }
 
     private void UpdateRotation(float dt)
@@ -218,7 +225,13 @@ public class DragonFlightController : MonoBehaviour
             {
                 // gentle sink while gliding
                 float glideFall = Mathf.Lerp(0f, gravity, glideDecay / Mathf.Max(airSpeed, 0.01f));
-                ApplyMovement(Vector3.up * glideFall * dt);
+
+                // more momentum => less sink (tune 0.35f)
+                float sinkMult = Mathf.Lerp(1f, 0.35f, GlideMomentum01);
+
+                ApplyMovement(Vector3.up * (glideFall * sinkMult) * dt);
+
+
             }
         }
         else
@@ -245,7 +258,9 @@ public class DragonFlightController : MonoBehaviour
             }
             else
             {
-                airSpeed = Mathf.SmoothDamp(airSpeed, 0f, ref airSpeedVelocity, Mathf.Max(0.01f, momentum));
+                float slowMult = isGliding ? Mathf.Lerp(1f, 0.25f, GlideMomentum01) : 1f;
+                airSpeed = Mathf.SmoothDamp(airSpeed, 0f, ref airSpeedVelocity, Mathf.Max(0.01f, momentum) * slowMult);
+
             }
 
             // Shift = dump speed quicker while gliding (like �air brake�)
