@@ -106,6 +106,7 @@ public class DragonFlightController : MonoBehaviour
     public Vector3 Velocity => currentVelocity;
 
     // State
+    private bool hoverRequested;
     private bool isHoverMode;
     private bool isFlying;
     private bool isGliding;
@@ -137,6 +138,9 @@ public class DragonFlightController : MonoBehaviour
 
     private void Awake()
     {
+        isHoverMode = startInHoverMode;
+        hoverRequested = startInHoverMode;
+
         if (rb == null) rb = GetComponent<Rigidbody>();
 
         isHoverMode = startInHoverMode;
@@ -167,7 +171,7 @@ public class DragonFlightController : MonoBehaviour
     {
         if (Input.GetKeyDown(toggleHoverKey))
         {
-            isHoverMode = !isHoverMode;
+            hoverRequested = !hoverRequested;
 
             // Perfect hover: when turning hover ON, kill vertical velocity immediately.
             if (isHoverMode && rb != null)
@@ -285,6 +289,22 @@ public class DragonFlightController : MonoBehaviour
         bool wantsForward = forwardInput > 0.05f;
         bool wantsBrake = forwardInput < -0.05f;
         bool airborne = !isGrounded;
+        // Forced OFF conditions
+        if (isDiving || wantsForward)
+        {
+            isHoverMode = false;
+        }
+        else
+        {
+            // If player requested hover and not diving and not pushing W, we hover
+            isHoverMode = hoverRequested;
+        }
+        if (isHoverMode && rb != null)
+        {
+            var v = rb.linearVelocity;
+            v.y = 0f;
+            rb.linearVelocity = v;
+        }
 
         UpdateAirspeed(wantsForward, wantsBrake, dt);
 
