@@ -2,14 +2,20 @@ using UnityEngine;
 
 /// <summary>
 /// Dragon flight controller with 3 vertical modes:
-/// - Hover (perfect): holds altitude unless Hover axis input is provided.
+/// - Hover (Space toggles): holds altitude unless Hover axis input is provided.
 /// - Glide (hover OFF): auto-forward movement and builds speed while descending.
-/// - Dive (hold V): steep, fast dive with limited pitch/yaw rates; camera can switch via IsDiving.
+/// - Dive (hold V): fast dive with limited pitch/yaw rates; can drive a dive camera via IsDiving.
+/// 
+/// Uses Legacy Input Manager axes:
+/// - Horizontal: A/D
+/// - Vertical: W/S
+/// - Hover: E/Q (configure in Input Manager)
+/// - Mouse X / Mouse Y
 /// </summary>
 public class DragonFlightController : MonoBehaviour
 {
     [Header("Setup")]
-    [Tooltip("Optional: used only if you later want camera-relative movement. Not required for this controller.")]
+    [Tooltip("Optional: not required for this controller.")]
     [SerializeField] private Transform cameraTransform;
     [SerializeField] private Rigidbody rb;
     [SerializeField] private bool useRigidbodyMovement = true;
@@ -22,20 +28,29 @@ public class DragonFlightController : MonoBehaviour
     [SerializeField] private KeyCode speedModifierKey = KeyCode.LeftShift;
 
     [Header("Modes")]
+    [SerializeField] private bool startInHoverMode = true;
     [SerializeField] private KeyCode diveKey = KeyCode.V;
 
-    [Header("Look / Turn (Mouse + A/D yaw)")]
-    [SerializeField] private float mouseSensitivityX = 220f; // yaw
-    [SerializeField] private float mouseSensitivityY = 160f; // pitch
+    [Header("Look / Turn")]
     [SerializeField] private bool invertY = false;
-    [SerializeField] private float pitchClamp = 70f;         // normal flight clamp
-    [SerializeField] private float keyYawSpeed = 140f;       // extra yaw from A/D
     [SerializeField] private float rotationSmoothTime = 0.08f;
 
-    [Header("Hover / Flight")]
-    [SerializeField] private bool startInHoverMode = true;
-    [SerializeField] private float hoverHeight = 2f;          // only used when near ground (optional assist)
-    [SerializeField] private float hoverVerticalSpeed = 3f;   // E/Q
+    [Header("Look / Turn - Flight")]
+    [SerializeField] private float flightMouseSensitivityX = 220f;
+    [SerializeField] private float flightMouseSensitivityY = 160f;
+    [SerializeField] private float flightPitchClamp = 70f;
+    [SerializeField] private float flightKeyYawSpeed = 140f;
+
+    [Header("Look / Turn - Hover")]
+    [SerializeField] private float hoverMouseSensitivityX = 120f;
+    [SerializeField] private float hoverMouseSensitivityY = 80f;
+    [SerializeField] private float hoverPitchClamp = 20f;
+    [SerializeField] private float hoverKeyYawSpeed = 70f;
+
+    [Header("Hover Behavior")]
+    [Tooltip("Optional: only used when grounded to maintain a stable hover height above ground.")]
+    [SerializeField] private float hoverHeight = 2f;
+    [SerializeField] private float hoverVerticalSpeed = 3f; // E/Q vertical speed
     [Tooltip("Hard cap for hover turning (Option B). Degrees per second.")]
     [SerializeField] private float hoverYawRate = 80f;
     [Tooltip("Hard cap for hover pitch turning (Option B). Degrees per second.")]
@@ -54,24 +69,16 @@ public class DragonFlightController : MonoBehaviour
     [SerializeField] private float glideSpeedDecay = 0.35f;
 
     [Header("Glide (Hover OFF)")]
-    [Tooltip("Base downward sink speed while gliding.")]
     [SerializeField] private float glideDownSpeed = 2.5f;
-    [Tooltip("Auto-forward glide speed gained per second while descending.")]
     [SerializeField] private float glideAutoAccel = 6f;
-    [Tooltip("Max speed the auto-glide can reach (can be > maxAirSpeed).")]
     [SerializeField] private float glideMaxSpeed = 32f;
 
     [Header("Dive (Hold V)")]
-    [Tooltip("Target speed during dive (Stuka-style).")]
     [SerializeField] private float diveTargetSpeed = 55f;
-    [Tooltip("How fast speed ramps toward diveTargetSpeed.")]
     [SerializeField] private float diveAccel = 18f;
-    [Tooltip("Dive pitch clamp (Option B). Degrees (negative = down).")]
     [SerializeField] private float divePitchMin = -85f;
     [SerializeField] private float divePitchMax = -45f;
-    [Tooltip("Limit yaw rate while diving (deg/sec).")]
     [SerializeField] private float diveYawRate = 55f;
-    [Tooltip("Limit pitch rate while diving (deg/sec).")]
     [SerializeField] private float divePitchRate = 45f;
 
     [Header("Roll / Bank")]
@@ -82,12 +89,12 @@ public class DragonFlightController : MonoBehaviour
     [SerializeField] private Transform groundCheck;
     [SerializeField] private float groundCheckDistance = 2.5f;
     [SerializeField] private LayerMask groundMask = ~0;
-    [Tooltip("Ignore 1-frame grounded flicker by requiring grounded for this many seconds.")]
     [SerializeField] private float groundedConfirmTime = 0.08f;
 
     [Header("UI/Stats")]
     [SerializeField] private FlightStats flightStats;
 
+    // Public read-only state
     public bool IsHoverMode => isHoverMode;
     public bool IsFlying => isFlying;
     public bool IsGliding => isGliding;
@@ -95,10 +102,10 @@ public class DragonFlightController : MonoBehaviour
     public bool IsGrounded => isGrounded;
     public float AirSpeed => airSpeed;
     public float RollAngle => currentRollAngle;
-    public float Stamina => stamina;
     public float GroundDistance => groundDistance;
     public Vector3 Velocity => currentVelocity;
 
+    // State
     private bool isHoverMode;
     private bool isFlying;
     private bool isGliding;
@@ -107,11 +114,9 @@ public class DragonFlightController : MonoBehaviour
     private bool isDiving;
 
     private float airSpeed;
-    private float stamina;
-    private float groundDistance;
-
     private float airSpeedVelocity;
 
+    // Rotation state
     private float yaw;
     private float pitch;
     private float smoothedYaw;
@@ -119,10 +124,13 @@ public class DragonFlightController : MonoBehaviour
     private float yawVel;
     private float pitchVel;
 
+    // Bank state
     private float currentRollAngle;
     private float rollVel;
 
+    // Grounding debounce
     private float groundedTimer;
+    private float groundDistance;
 
     private Vector3 currentVelocity;
     private Vector3 lastPosition;
@@ -132,7 +140,6 @@ public class DragonFlightController : MonoBehaviour
         if (rb == null) rb = GetComponent<Rigidbody>();
 
         isHoverMode = startInHoverMode;
-        stamina = 100f;
 
         Vector3 e = transform.eulerAngles;
         yaw = smoothedYaw = e.y;
@@ -140,6 +147,7 @@ public class DragonFlightController : MonoBehaviour
 
         lastPosition = transform.position;
 
+        // We control vertical motion ourselves (hover/glide/dive).
         if (rb != null) rb.useGravity = false;
     }
 
@@ -150,7 +158,6 @@ public class DragonFlightController : MonoBehaviour
         UpdateRotation(Time.deltaTime);
         UpdateMovement(Time.deltaTime);
         UpdateUI();
-        Debug.Log("IsDiving=" + IsDiving);
 
         currentVelocity = rb != null ? rb.linearVelocity : (transform.position - lastPosition) / Mathf.Max(Time.deltaTime, 0.0001f);
         lastPosition = transform.position;
@@ -162,6 +169,7 @@ public class DragonFlightController : MonoBehaviour
         {
             isHoverMode = !isHoverMode;
 
+            // Perfect hover: when turning hover ON, kill vertical velocity immediately.
             if (isHoverMode && rb != null)
             {
                 Vector3 v = rb.linearVelocity;
@@ -181,10 +189,9 @@ public class DragonFlightController : MonoBehaviour
         bool hit = Physics.Raycast(origin, Vector3.down, out RaycastHit rh,
             groundCheckDistance, groundMask, QueryTriggerInteraction.Ignore);
 
+        // Ignore self-hit (dragon collider).
         if (hit && rh.transform != null && rh.transform.root == transform.root)
-        {
             hit = false;
-        }
 
         if (hit)
         {
@@ -208,13 +215,13 @@ public class DragonFlightController : MonoBehaviour
         float mx = Input.GetAxisRaw("Mouse X");
         float my = Input.GetAxisRaw("Mouse Y");
         float ySign = invertY ? 1f : -1f;
-
         float ad = Input.GetAxisRaw(horizontalAxis);
 
+        // --- DIVE (Option B): steerable but limited yaw/pitch rates + pitch clamp ---
         if (isDiving && !isGrounded)
         {
-            float desiredYawDelta = (mx * mouseSensitivityX + ad * keyYawSpeed) * dt;
-            float desiredPitchDelta = (my * mouseSensitivityY * ySign) * dt;
+            float desiredYawDelta = (mx * flightMouseSensitivityX + ad * flightKeyYawSpeed) * dt;
+            float desiredPitchDelta = (my * flightMouseSensitivityY * ySign) * dt;
 
             desiredYawDelta = Mathf.Clamp(desiredYawDelta, -diveYawRate * dt, diveYawRate * dt);
             desiredPitchDelta = Mathf.Clamp(desiredPitchDelta, -divePitchRate * dt, divePitchRate * dt);
@@ -229,13 +236,21 @@ public class DragonFlightController : MonoBehaviour
         }
         else
         {
-            yaw += mx * mouseSensitivityX * dt;
-            yaw += ad * keyYawSpeed * dt;
+            bool hoverLook = isHoverMode && !isGrounded;
 
-            pitch += my * mouseSensitivityY * dt * ySign;
-            pitch = Mathf.Clamp(pitch, -pitchClamp, pitchClamp);
+            float sensX = hoverLook ? hoverMouseSensitivityX : flightMouseSensitivityX;
+            float sensY = hoverLook ? hoverMouseSensitivityY : flightMouseSensitivityY;
+            float clamp = hoverLook ? hoverPitchClamp : flightPitchClamp;
+            float keyYaw = hoverLook ? hoverKeyYawSpeed : flightKeyYawSpeed;
 
-            if (isHoverMode && !isGrounded)
+            yaw += mx * sensX * dt;
+            yaw += ad * keyYaw * dt;
+
+            pitch += my * sensY * dt * ySign;
+            pitch = Mathf.Clamp(pitch, -clamp, clamp);
+
+            // Hover Option B: hard cap rotation rates (deg/sec)
+            if (hoverLook)
             {
                 float yawDelta = Mathf.DeltaAngle(smoothedYaw, yaw);
                 float pitchDelta = pitch - smoothedPitch;
@@ -243,8 +258,8 @@ public class DragonFlightController : MonoBehaviour
                 yawDelta = Mathf.Clamp(yawDelta, -hoverYawRate * dt, hoverYawRate * dt);
                 pitchDelta = Mathf.Clamp(pitchDelta, -hoverPitchRate * dt, hoverPitchRate * dt);
 
-                smoothedYaw = smoothedYaw + yawDelta;
-                smoothedPitch = smoothedPitch + pitchDelta;
+                smoothedYaw += yawDelta;
+                smoothedPitch += pitchDelta;
             }
             else
             {
@@ -253,13 +268,13 @@ public class DragonFlightController : MonoBehaviour
             }
         }
 
+        // Bank based on turning
         float turnForBank = Mathf.Clamp(mx + ad, -1f, 1f);
         float bankStrength = isDiving ? 1.1f : (isHoverMode ? 0.35f : 1f);
         float targetRoll = -turnForBank * rollAngle * bankStrength;
         currentRollAngle = Mathf.SmoothDamp(currentRollAngle, targetRoll, ref rollVel, rollSmoothTime);
 
-        Quaternion targetRot = Quaternion.Euler(smoothedPitch, smoothedYaw, currentRollAngle);
-        ApplyRotation(targetRot);
+        ApplyRotation(Quaternion.Euler(smoothedPitch, smoothedYaw, currentRollAngle));
     }
 
     private void UpdateMovement(float dt)
@@ -269,7 +284,6 @@ public class DragonFlightController : MonoBehaviour
 
         bool wantsForward = forwardInput > 0.05f;
         bool wantsBrake = forwardInput < -0.05f;
-
         bool airborne = !isGrounded;
 
         UpdateAirspeed(wantsForward, wantsBrake, dt);
@@ -277,13 +291,13 @@ public class DragonFlightController : MonoBehaviour
         isFlying = airborne && (wantsForward || airSpeed >= minAirSpeed);
         isGliding = airborne && !wantsForward && airSpeed >= minAirSpeed;
 
+        // Forward movement
         if (airborne && airSpeed > 0.01f)
-        {
             ApplyMovement(transform.forward * airSpeed * dt);
-        }
 
         if (!airborne) return;
 
+        // Vertical behavior priority: Dive > Hover (perfect) > Glide
         if (isDiving)
         {
             airSpeed = Mathf.MoveTowards(airSpeed, diveTargetSpeed, diveAccel * dt);
@@ -293,6 +307,7 @@ public class DragonFlightController : MonoBehaviour
 
         if (isHoverMode)
         {
+            // Perfect hover: no vertical movement unless hover axis is used
             if (Mathf.Abs(hoverInput) > 0.01f)
             {
                 ApplyMovement(Vector3.up * hoverInput * hoverVerticalSpeed * dt);
@@ -304,10 +319,12 @@ public class DragonFlightController : MonoBehaviour
                 rb.linearVelocity = v;
             }
 
+            // Optional near-ground assist to maintain hoverHeight
             UpdateHoverHeight(dt);
         }
         else
         {
+            // Glide: auto-accelerate while descending
             airSpeed = Mathf.MoveTowards(airSpeed, Mathf.Min(glideMaxSpeed, diveTargetSpeed), glideAutoAccel * dt);
             ApplyMovement(Vector3.down * glideDownSpeed * dt);
         }
@@ -324,6 +341,7 @@ public class DragonFlightController : MonoBehaviour
             return;
         }
 
+        // Dive: speed is handled in movement (allow brake)
         if (isDiving)
         {
             if (wantsBrake)
@@ -333,12 +351,12 @@ public class DragonFlightController : MonoBehaviour
             return;
         }
 
+        // Glide (hover OFF): allow W to help, brake to slow, shift to airbrake
         if (!isHoverMode)
         {
             if (wantsForward)
             {
-                float target = glideMaxSpeed;
-                airSpeed = Mathf.SmoothDamp(airSpeed, target, ref airSpeedVelocity, Mathf.Max(0.01f, acceleration));
+                airSpeed = Mathf.SmoothDamp(airSpeed, glideMaxSpeed, ref airSpeedVelocity, Mathf.Max(0.01f, acceleration));
             }
             else if (wantsBrake)
             {
@@ -346,18 +364,17 @@ public class DragonFlightController : MonoBehaviour
             }
 
             if (isSpeedModified)
-            {
                 airSpeed = Mathf.SmoothDamp(airSpeed, 0f, ref airSpeedVelocity, Mathf.Max(0.01f, glideSpeedDecay));
-            }
 
             airSpeed = Mathf.Clamp(airSpeed, 0f, Mathf.Max(maxAirSpeed, glideMaxSpeed));
             return;
         }
 
+        // Hover ON: normal throttle model
         if (wantsForward)
         {
-            float targetSpeed = maxAirSpeed * Mathf.Clamp01(forwardInput);
-            airSpeed = Mathf.SmoothDamp(airSpeed, targetSpeed, ref airSpeedVelocity, Mathf.Max(0.01f, acceleration));
+            float target = maxAirSpeed * Mathf.Clamp01(forwardInput);
+            airSpeed = Mathf.SmoothDamp(airSpeed, target, ref airSpeedVelocity, Mathf.Max(0.01f, acceleration));
         }
         else if (wantsBrake)
         {
@@ -369,9 +386,7 @@ public class DragonFlightController : MonoBehaviour
         }
 
         if (isSpeedModified)
-        {
             airSpeed = Mathf.SmoothDamp(airSpeed, 0f, ref airSpeedVelocity, Mathf.Max(0.01f, glideSpeedDecay));
-        }
 
         airSpeed = Mathf.Clamp(airSpeed, 0f, maxAirSpeed);
     }
@@ -408,7 +423,7 @@ public class DragonFlightController : MonoBehaviour
         if (flightStats == null) return;
 
         flightStats.CurrentSpeed(airSpeed);
-        flightStats.CurrentStamina(stamina);
+        flightStats.CurrentStamina(0f); // wire stamina back later if needed
         flightStats.SetMaxAirSpeed(maxAirSpeed);
         flightStats.SetMinAirSpeed(minAirSpeed);
         flightStats.SetMaxStamina(100);

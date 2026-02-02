@@ -7,20 +7,21 @@ public class DragonCinemachineModeSwitcher : MonoBehaviour
     [SerializeField] private CinemachineCamera flightCam;
     [SerializeField] private CinemachineCamera diveCam;
 
-    [SerializeField] private int flightPriority = 10;
-    [SerializeField] private int divePriority = 20;
-
     private void Awake()
     {
-        if (!flight) flight = GetComponent<DragonFlightController>();
+        if (!flight) flight = GetComponentInParent<DragonFlightController>();
     }
 
     private void LateUpdate()
     {
-        bool diving = flight != null && flight.IsDiving && !flight.IsGrounded;
+        if (!flight || !flightCam || !diveCam) return;
 
+        bool diving = flight.IsDiving && !flight.IsGrounded;
+
+        // Dive wins only while diving
         flightCam.Priority = diving ? 10 : 20;
         diveCam.Priority = diving ? 20 : 10;
-    }
 
+        Debug.Log($"diving={diving} flightPrio={flightCam.Priority} divePrio={diveCam.Priority}");
+    }
 }
