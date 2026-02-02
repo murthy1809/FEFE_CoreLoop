@@ -703,8 +703,11 @@ MonoBehaviour:
   horizontalAxis: Horizontal
   verticalAxis: Vertical
   hoverAxis: Hover
-  toggleHoverKey: 32
-  speedModifierKey: 304
+  toggleHoverKey: 304
+  speedModifierKey: 113
+  diveKey: 118
+  glideDownSpeed: 2.5
+  diveDownSpeed: 10
   mouseSensitivityX: 220
   mouseSensitivityY: 160
   invertY: 0
@@ -712,16 +715,17 @@ MonoBehaviour:
   keyYawSpeed: 140
   rotationSmoothTime: 0.12
   startInHoverMode: 1
+  isDivingParam: IsDiving
   hoverHeight: 2
   hoverVerticalSpeed: 3
   gravity: -9.81
   minAirSpeed: 4
-  maxAirSpeed: 25
-  acceleration: 0.25
-  deceleration: 0.3
-  momentum: 1
+  maxAirSpeed: 100
+  acceleration: 2
+  deceleration: 0.8
+  momentum: 2.5
   glideDecay: 0.35
-  glideSpeedDecay: 0.25
+  glideSpeedDecay: 1.2
   maxStamina: 100
   minStamina: 0
   staminaDrainRate: 0.02
@@ -825,7 +829,7 @@ MonoBehaviour:
   ShoulderOffset: {x: 0, y: 0, z: 0}
   VerticalArmLength: 3
   CameraSide: 0
-  CameraDistance: 12
+  CameraDistance: 0
   AvoidObstacles:
     Enabled: 0
     CollisionFilter:
@@ -887,7 +891,7 @@ Transform:
   m_GameObject: {fileID: 160769906}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 158.71, y: 314.06, z: 131.65}
+  m_LocalPosition: {x: 158.71, y: 314.06, z: 143.65}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3960,7 +3964,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4118658018484175211, guid: 98e7f178b4eb500499e20d24b590949f, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 131.65
+      value: 143.65
       objectReference: {fileID: 0}
     - target: {fileID: 4118658018484175211, guid: 98e7f178b4eb500499e20d24b590949f, type: 3}
       propertyPath: m_LocalRotation.w
@@ -4216,6 +4220,7 @@ MonoBehaviour:
   airSpeedParam: AirSpeed
   verticalSpeedParam: VerticalSpeed
   forwardSpeedParam: ForwardSpeed
+  isDivingParam: IsDiving
 --- !u!1 &1088158339
 GameObject:
   m_ObjectHideFlags: 0

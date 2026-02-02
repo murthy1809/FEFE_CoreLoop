@@ -15,6 +15,12 @@ public class DragonFlightController : MonoBehaviour
     [SerializeField] private KeyCode toggleHoverKey = KeyCode.Space;
     [SerializeField] private KeyCode speedModifierKey = KeyCode.LeftShift;
 
+    [Header("Glide / Dive")]
+    [SerializeField] private KeyCode diveKey = KeyCode.V;
+    [SerializeField] private float glideDownSpeed = 2.5f;   // hover OFF descent speed
+    [SerializeField] private float diveDownSpeed = 10f;     // hold V descent speed
+
+
     [Header("Look / Turn (Mouse + A/D yaw)")]
     [SerializeField] private float mouseSensitivityX = 220f; // yaw
     [SerializeField] private float mouseSensitivityY = 160f; // pitch
@@ -25,6 +31,7 @@ public class DragonFlightController : MonoBehaviour
 
     [Header("Hover / Flight")]
     [SerializeField] private bool startInHoverMode = true;
+    [SerializeField] private string isDivingParam = "IsDiving";
     [SerializeField] private float hoverHeight = 2f;
     [SerializeField] private float hoverVerticalSpeed = 3f;
     [SerializeField] private float gravity = -9.81f;
@@ -59,14 +66,15 @@ public class DragonFlightController : MonoBehaviour
     public bool IsHoverMode => isHoverMode;
     public bool IsFlying => isFlying;
     public bool IsGliding => isGliding;
+    public bool IsDiving => isDiving;
     public bool IsGrounded => isGrounded;
     public float AirSpeed => airSpeed;
     public float RollAngle => currentRollAngle;
     public float Stamina => stamina;
     public float GroundDistance => groundDistance;
     public Vector3 Velocity => currentVelocity;
-    private float GlideMomentum01 =>
-        Mathf.Clamp01(momentum / Mathf.Max(0.01f, maxAirSpeed));
+private float GlideMomentum01 =>
+    Mathf.Clamp01(momentum / Mathf.Max(0.01f, maxAirSpeed));
 
 
 
@@ -75,6 +83,9 @@ public class DragonFlightController : MonoBehaviour
     private bool isGliding;
     private bool isGrounded;
     private bool isSpeedModified;
+    private bool isDiving;
+    private bool prevHoverMode;
+
 
     private float airSpeed;
     private float stamina;
@@ -132,11 +143,28 @@ public class DragonFlightController : MonoBehaviour
 
     private void ReadInput()
     {
+        prevHoverMode = isHoverMode;
+
         if (Input.GetKeyDown(toggleHoverKey))
             isHoverMode = !isHoverMode;
 
         isSpeedModified = Input.GetKey(speedModifierKey);
+        isDiving = Input.GetKey(diveKey);
+
+        // If we just turned hover ON, kill any downward motion immediately (perfect hover).
+        if (!prevHoverMode && isHoverMode)
+        {
+            verticalVelocity = 0f; // if you still use it anywhere
+
+            if (rb != null)
+            {
+                var v = rb.linearVelocity;
+                v.y = 0f;
+                rb.linearVelocity = v;
+            }
+        }
     }
+
 
     private void UpdateGrounding()
     {
@@ -246,11 +274,20 @@ public class DragonFlightController : MonoBehaviour
         // - W increases toward max
         // - S decreases faster toward 0
         // - No input eases toward 0 using momentum (glide)
+        float forwardInput = Input.GetAxisRaw(verticalAxis); // W/S
+
         if (isHoverMode)
         {
             if (wantsForward)
             {
-                airSpeed = Mathf.SmoothDamp(airSpeed, maxAirSpeed, ref airSpeedVelocity, Mathf.Max(0.01f, acceleration));
+                float targetSpeed = maxAirSpeed * Mathf.Clamp01(forwardInput);
+
+                airSpeed = Mathf.SmoothDamp(
+                    airSpeed,
+                    targetSpeed,
+                    ref airSpeedVelocity,
+                    Mathf.Max(0.01f, acceleration)
+                );
             }
             else if (wantsBrake)
             {

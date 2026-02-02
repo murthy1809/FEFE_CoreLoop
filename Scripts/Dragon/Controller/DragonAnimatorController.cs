@@ -15,6 +15,8 @@ public class DragonAnimatorController : MonoBehaviour
     [SerializeField] private string airSpeedParam = "AirSpeed";
     [SerializeField] private string verticalSpeedParam = "VerticalSpeed";
     [SerializeField] private string forwardSpeedParam = "ForwardSpeed";
+    [SerializeField] private string isDivingParam = "IsDiving";
+  
 
     private int isHoveringHash;
     private int isFlyingHash;
@@ -23,6 +25,8 @@ public class DragonAnimatorController : MonoBehaviour
     private int airSpeedHash;
     private int verticalSpeedHash;
     private int forwardSpeedHash;
+    private int isDivingHash;
+
 
     private void Awake()
     {
@@ -35,6 +39,7 @@ public class DragonAnimatorController : MonoBehaviour
         {
             flightController = GetComponent<DragonFlightController>();
         }
+        isDivingHash = Animator.StringToHash(isDivingParam);
 
         isHoveringHash = Animator.StringToHash(isHoveringParam);
         isFlyingHash = Animator.StringToHash(isFlyingParam);
@@ -55,6 +60,8 @@ public class DragonAnimatorController : MonoBehaviour
         animator.SetBool(isGlidingHash, flightController.IsGliding);
         animator.SetBool(isGroundedHash, flightController.IsGrounded);
         animator.SetFloat(airSpeedHash, flightController.AirSpeed);
+        animator.SetBool(isDivingHash, flightController.IsDiving);
+
 
         Vector3 velocity = flightController.Velocity;
 
