@@ -704,7 +704,7 @@ MonoBehaviour:
   verticalAxis: Vertical
   hoverAxis: Hover
   toggleHoverKey: 304
-  speedModifierKey: 113
+  speedModifierKey: 306
   diveKey: 118
   glideDownSpeed: 2.5
   diveDownSpeed: 10
@@ -715,16 +715,13 @@ MonoBehaviour:
   keyYawSpeed: 140
   rotationSmoothTime: 0.12
   startInHoverMode: 1
-  isDivingParam: IsDiving
   hoverHeight: 2
   hoverVerticalSpeed: 3
-  gravity: -9.81
   minAirSpeed: 4
   maxAirSpeed: 100
   acceleration: 2
   deceleration: 0.8
   momentum: 2.5
-  glideDecay: 0.35
   glideSpeedDecay: 1.2
   maxStamina: 100
   minStamina: 0
