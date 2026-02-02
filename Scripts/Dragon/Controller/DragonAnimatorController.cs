@@ -1,0 +1,65 @@
+using UnityEngine;
+
+[RequireComponent(typeof(Animator))]
+public class DragonAnimatorController : MonoBehaviour
+{
+    [Header("References")]
+    [SerializeField] private DragonFlightController flightController;
+    [SerializeField] private Animator animator;
+
+    [Header("Animator Parameters")]
+    [SerializeField] private string isHoveringParam = "IsHovering";
+    [SerializeField] private string isFlyingParam = "IsFlying";
+    [SerializeField] private string isGlidingParam = "IsGliding";
+    [SerializeField] private string isGroundedParam = "IsGrounded";
+    [SerializeField] private string airSpeedParam = "AirSpeed";
+    [SerializeField] private string verticalSpeedParam = "VerticalSpeed";
+    [SerializeField] private string forwardSpeedParam = "ForwardSpeed";
+
+    private int isHoveringHash;
+    private int isFlyingHash;
+    private int isGlidingHash;
+    private int isGroundedHash;
+    private int airSpeedHash;
+    private int verticalSpeedHash;
+    private int forwardSpeedHash;
+
+    private void Awake()
+    {
+        if (animator == null)
+        {
+            animator = GetComponent<Animator>();
+        }
+
+        if (flightController == null)
+        {
+            flightController = GetComponent<DragonFlightController>();
+        }
+
+        isHoveringHash = Animator.StringToHash(isHoveringParam);
+        isFlyingHash = Animator.StringToHash(isFlyingParam);
+        isGlidingHash = Animator.StringToHash(isGlidingParam);
+        isGroundedHash = Animator.StringToHash(isGroundedParam);
+        airSpeedHash = Animator.StringToHash(airSpeedParam);
+        verticalSpeedHash = Animator.StringToHash(verticalSpeedParam);
+        forwardSpeedHash = Animator.StringToHash(forwardSpeedParam);
+    }
+
+    private void Update()
+    {
+        if (animator == null || flightController == null)
+        {
+            return;
+        }
+
+        animator.SetBool(isHoveringHash, flightController.IsHoverMode);
+        animator.SetBool(isFlyingHash, flightController.IsFlying);
+        animator.SetBool(isGlidingHash, flightController.IsGliding);
+        animator.SetBool(isGroundedHash, flightController.IsGrounded);
+        animator.SetFloat(airSpeedHash, flightController.AirSpeed);
+
+        Vector3 velocity = flightController.Velocity;
+        animator.SetFloat(verticalSpeedHash, velocity.y);
+        animator.SetFloat(forwardSpeedHash, new Vector2(velocity.x, velocity.z).magnitude);
+    }
+}
