@@ -150,6 +150,44 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &159641862 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9190477138144183562, guid: d53fd53c3b2dd6e42ba3f4ddad865a2d, type: 3}
+  m_PrefabInstance: {fileID: 1647610472004065754}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &159641864 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 358013097769894201, guid: d53fd53c3b2dd6e42ba3f4ddad865a2d, type: 3}
+  m_PrefabInstance: {fileID: 1647610472004065754}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 159641862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75d6ae75fa345744b93646a56eb991ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DragonFlightController
+--- !u!114 &159641867
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 159641862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd8dcb8e49ff9504fa2db7b497e7520c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DragonStateDebugHUD
+  flight: {fileID: 159641864}
+  isHoverMode: 0
+  isFlying: 0
+  isGliding: 0
+  isDiving: 0
+  isGrounded: 0
+  airSpeed: 0
+  groundDistance: 0
+  rollAngle: 0
+  velocity: {x: 0, y: 0, z: 0}
 --- !u!1 &160769906
 GameObject:
   m_ObjectHideFlags: 0
@@ -3736,7 +3774,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 9190477138144183562, guid: d53fd53c3b2dd6e42ba3f4ddad865a2d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 159641867}
   m_SourcePrefab: {fileID: 100100000, guid: d53fd53c3b2dd6e42ba3f4ddad865a2d, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
